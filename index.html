@@ -324,7 +324,7 @@
             globalTxId = 0;
             currentPage = 1;
             
-            const blocks = rawText.split(/(?=Debit Card|Telegraphic Transfer|Online Banking|ATM Withdrawal|Funds Transferred|Refund|Credit|Salary|Cash Deposited)/gi);
+            const blocks = rawText.split(/(?=Debit Card|Credit Card|Telegraphic Transfer|Online Banking|ATM Withdrawal|Funds Transferred|Refund|Credit|Salary|Cash Deposited)/gi);
 
             blocks.forEach(block => {
                 if (!block.trim()) return;
@@ -337,7 +337,13 @@
                 if (amountMatch) {
                     let amount = parseFloat(amountMatch[1].replace(/,/g, ''));
                     const lowerBlock = block.toLowerCase();
-                    const isIncoming = lowerBlock.includes('received') || lowerBlock.includes('deposited') || lowerBlock.includes('refund') || lowerBlock.includes('credit') || lowerBlock.includes('salary');
+                    
+                    // FIXED: Now it ignores "credit" ONLY IF it is not followed by "card"
+                    const isIncoming = lowerBlock.includes('received') || 
+                                       lowerBlock.includes('deposited') || 
+                                       lowerBlock.includes('refund') || 
+                                       (lowerBlock.includes('credit') && !lowerBlock.includes('credit card')) || 
+                                       lowerBlock.includes('salary');
 
                     if (isIncoming) return;
 
